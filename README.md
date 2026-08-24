@@ -1,155 +1,75 @@
-# 📦 RLE Compressor / Decompressor (C)
+# RLE Compressor and Decompressor
 
-A simple **Run-Length Encoding (RLE)** tool written in C that can compress and decompress data using standard input/output.
+A small C command-line utility that performs run-length encoding (RLE) on standard input and writes encoded or decoded bytes to standard output.
 
----
+## Overview
 
-## 🧠 What it does
+The compressor groups consecutive identical bytes into pairs containing the byte value and its run count. The decompressor reads those pairs and recreates the original byte stream. The program is designed for use with shell redirection and pipelines.
 
-This program performs:
+## Features
 
-### 🔹 Compression
+- Byte-oriented run-length compression.
+- Matching decompression mode.
+- Standard input and standard output workflow.
+- No external library dependencies.
 
-Converts repeated characters into:
-
-```
-(character, count)
-```
-
-Example:
-
-```
-AAABBBCC → A3B3C2
-```
-
-But internally stored as binary pairs:
-
-```
-A 3 B 3 C 2
-```
-
----
-
-### 🔹 Decompression
-
-Reconstructs original text from encoded format.
-
----
-
-## ⚙️ Features
-
-* Simple RLE compression
-* Fast character-based processing
-* Works with stdin/stdout (pipes supported)
-* Lightweight C implementation
-
----
-
-## 📂 Files
-
-```
-rle.c        → main source code
-README.md    → documentation
-```
-
----
-
-## 🚀 Compilation
-
-Use GCC to compile:
+## Build
 
 ```bash
-gcc rle.c -o rle
+gcc -std=c11 -Wall -Wextra compressor.c -o rle
 ```
 
----
+## Usage
 
-## ▶️ Usage
-
-### 🔹 Compress
+### Compress
 
 ```bash
-./rle compress < input.txt > output.bin
+./rle compress < input.bin > output.rle
 ```
 
-### 🔹 Decompress
+### Decompress
 
 ```bash
-./rle decompress < output.bin > output.txt
+./rle decompress < output.rle > restored.bin
 ```
 
----
+### Verify a Round Trip
 
-## 🧾 How it works
-
-### Compression logic:
-
-* Reads characters one by one
-* Counts consecutive repeating characters
-* Outputs:
-
-  ```
-  character + count
-  ```
-
-### Decompression logic:
-
-* Reads pairs:
-
-  ```
-  character, count
-  ```
-* Repeats character `count` times
-
----
-
-## ⚠️ Limitations
-
-* Works only with **binary-safe input (no formatting guarantees for text view)**
-* Not efficient for non-repetitive data
----
-
-## 📌 Example
-
-### Input:
-
-```
-AAAAABBBCCDAA
+```bash
+./rle compress < input.bin | ./rle decompress > restored.bin
+cmp input.bin restored.bin
 ```
 
-### Compressed output (binary form):
+## Encoded Format
 
-```
-A 5 B 3 C 2 D 1 A 2
-```
+Each run is emitted as two bytes:
 
-### Decompressed output:
-
-```
-AAAAABBBCCDAA
+```text
+[repeated byte][run count]
 ```
 
----
+For example, a run of five `A` bytes is represented by the byte `A` followed by a byte whose numeric value is `5`. The encoded output is binary data and should not be expected to display meaningfully in a text terminal.
 
-## 🧠 Concepts used
+## Command Interface
 
-* Run-Length Encoding (RLE)
-* Character stream processing
-* Standard I/O in C
-* Command-line arguments
+| Command | Behavior |
+|---|---|
+| `./rle compress` | Reads raw bytes from standard input and writes RLE pairs. |
+| `./rle decompress` | Reads RLE pairs from standard input and writes reconstructed bytes. |
 
----
+The executable requires exactly one mode argument: `compress` or `decompress`.
 
-## 👨‍💻 Author
+## Limitations
 
-0x7byte
+- Run counts are stored in a single byte, so long runs are emitted in chunks.
+- RLE is useful when input contains repeated consecutive bytes; it can expand data with little repetition.
+- The format has no file header, checksum, metadata, or corruption detection.
+- An incomplete final byte pair is ignored by the decompressor.
 
----
+## Project Structure
 
-## 📈 Future improvements
-
-* File-based compression (fopen/fwrite version)
-* Support for larger counts (>255)
-* Combine with Huffman or LZ77 for better compression
-* Add header format for safer decoding
-
+```text
+.
+├── compressor.c
+└── README.md
+```
